@@ -8,6 +8,7 @@ const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("docteur@kineflow.fr");
   const [password, setPassword] = useState("password123");
+  const [role, setRole] = useState<"user" | "admin" | "superadmin">("admin");
   const [showPw, setShowPw] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +22,7 @@ const Login = () => {
     }
     setSubmitting(true);
     await new Promise((r) => setTimeout(r, 650));
-    auth.signIn(email, "admin");
+    auth.signIn(email, role);
     navigate("/dashboard", { replace: true });
   };
 
