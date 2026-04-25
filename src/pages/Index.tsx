@@ -1,16 +1,20 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { auth } from "@/lib/auth";
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
-  return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
-    </div>
-  );
+// Root index.html serves the SPA. The original project used /index.html as login,
+// so we keep "/" === Login. If already authenticated, the user lands on the dashboard.
+import Login from "./Login";
+
+const Index = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    if (auth.isAuthed() && location.pathname === "/") {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [navigate, location.pathname]);
+  return <Login />;
 };
-
-const Index = PlaceholderIndex;
 
 export default Index;
