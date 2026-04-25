@@ -19,6 +19,7 @@ const PatientDetail = lazy(() => import("./pages/PatientDetail"));
 const Sessions = lazy(() => import("./pages/Sessions"));
 const SessionNew = lazy(() => import("./pages/SessionNew"));
 const SessionDetail = lazy(() => import("./pages/SessionDetail"));
+const SessionEdit = lazy(() => import("./pages/SessionEdit"));
 const Applications = lazy(() => import("./pages/Applications"));
 const VrDevices = lazy(() => import("./pages/VrDevices"));
 const Reports = lazy(() => import("./pages/Reports"));
