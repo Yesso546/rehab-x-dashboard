@@ -50,7 +50,6 @@ export default function Patients() {
           <>
             Gérer vos patients · <strong className="text-primary">{patients.length} au total</strong>
           </>
-        as unknown as string
         }
         actions={
           <Link
