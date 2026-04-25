@@ -58,6 +58,7 @@ const App = () => (
             <Route path="/sessions" element={<Suspense fallback={<PageFallback />}><Sessions /></Suspense>} />
             <Route path="/sessions/new" element={<Suspense fallback={<PageFallback />}><SessionNew /></Suspense>} />
             <Route path="/sessions/:id" element={<Suspense fallback={<PageFallback />}><SessionDetail /></Suspense>} />
+            <Route path="/sessions/:id/edit" element={<Suspense fallback={<PageFallback />}><SessionEdit /></Suspense>} />
             <Route path="/applications" element={<Suspense fallback={<PageFallback />}><Applications /></Suspense>} />
             <Route path="/vr-devices" element={<Suspense fallback={<PageFallback />}><VrDevices /></Suspense>} />
             <Route path="/reports" element={<Suspense fallback={<PageFallback />}><Reports /></Suspense>} />
