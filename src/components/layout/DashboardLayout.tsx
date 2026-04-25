@@ -47,6 +47,7 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const initials = auth.getInitials();
   const role = auth.getRole();
+  const { theme, toggle: toggleTheme } = useTheme();
 
   useEffect(() => {
     localStorage.setItem("rehab-x-sidebar", collapsed ? "collapsed" : "expanded");
