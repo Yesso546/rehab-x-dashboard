@@ -1,11 +1,13 @@
-import { NavLink, Outlet, useNavigate, Link } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard, Users, Activity, AppWindow, Headset, Building2,
-  UserCog, FileBarChart2, Menu, LogOut, Search, Bell, ChevronsLeft,
-  Sparkles, BookOpen, Settings, User as UserIcon, ChevronDown,
+  UserCog, FileBarChart2, Menu, LogOut, Search, ChevronsLeft,
+  Sparkles, BookOpen, Settings, User as UserIcon, ChevronDown, Sun, Moon,
 } from "lucide-react";
 import { auth, type Role } from "@/lib/auth";
+import { useTheme } from "@/hooks/use-theme";
+import { NotificationsMenu } from "./NotificationsMenu";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -45,6 +47,7 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const initials = auth.getInitials();
   const role = auth.getRole();
+  const { theme, toggle: toggleTheme } = useTheme();
 
   useEffect(() => {
     localStorage.setItem("rehab-x-sidebar", collapsed ? "collapsed" : "expanded");
@@ -206,14 +209,29 @@ export default function DashboardLayout() {
             </div>
 
             <div className="ml-auto flex items-center gap-2">
+              {/* Theme toggle */}
               <button
                 type="button"
-                aria-label="Notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-card text-foreground/70 transition hover:bg-muted hover:text-foreground"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"}
+                title={theme === "dark" ? "Mode clair" : "Mode sombre"}
+                className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-card text-foreground/70 transition hover:bg-muted hover:text-foreground"
               >
-                <Bell className="h-4.5 w-4.5" />
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary animate-glow-pulse" />
+                {theme === "dark" ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
               </button>
+
+              {/* Settings */}
+              <button
+                type="button"
+                aria-label="Paramètres"
+                title="Paramètres"
+                className="focus-ring hidden h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-card text-foreground/70 transition hover:bg-muted hover:text-foreground sm:flex"
+              >
+                <Settings className="h-4.5 w-4.5" />
+              </button>
+
+              {/* Notifications */}
+              <NotificationsMenu />
 
               {/* Profile dropdown */}
               <div className="relative" ref={profileRef}>
