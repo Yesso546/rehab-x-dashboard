@@ -196,10 +196,16 @@ export function useTable<K extends keyof DB>(table: K): DB[K] {
   return snapshot;
 }
 
+// Cache the stats snapshot so useSyncExternalStore receives a stable reference
+// between renders (it only changes when the store emits an update).
+let statsCache: ReturnType<typeof Store.getStats> = Store.getStats();
+if (typeof window !== "undefined") {
+  window.addEventListener("rehab-store-updated", () => {
+    statsCache = Store.getStats();
+  });
+}
+const getStatsSnapshot = () => statsCache;
+
 export function useStats() {
-  return useSyncExternalStore(
-    subscribe,
-    () => Store.getStats(),
-    () => Store.getStats(),
-  );
+  return useSyncExternalStore(subscribe, getStatsSnapshot, getStatsSnapshot);
 }
