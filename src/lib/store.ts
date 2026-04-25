@@ -126,8 +126,8 @@ function emit(detail: unknown) {
 
 export const Store = {
   getAll: <K extends keyof DB>(table: K): DB[K] => loadDB()[table] ?? ([] as unknown as DB[K]),
-  getById: <K extends keyof DB>(table: K, id: string) =>
-    (loadDB()[table] as Array<{ id: string }>).find((it) => it.id === id) ?? null,
+  getById: <K extends keyof DB>(table: K, id: string): DB[K][number] | null =>
+    ((loadDB()[table] as Array<DB[K][number]>).find((it) => (it as { id: string }).id === id) as DB[K][number] | undefined) ?? null,
   add: <K extends keyof DB>(table: K, item: Partial<DB[K][number]>) => {
     const db = loadDB();
     const list = db[table] as Array<Record<string, unknown>>;
