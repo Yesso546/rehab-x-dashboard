@@ -33,16 +33,14 @@ export default function PatientDetail() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
         {/* Avatar card */}
         <div className="surface-card flex flex-col items-center p-6 text-center lg:col-span-1 animate-fade-up">
-          <div className="relative">
-            <div className={cn("flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br text-2xl font-bold shadow-glow", getAvatarGradient(patient.name))}>
-              {getInitials(patient.name)}
-            </div>
-            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2">
-              <StatusBadge tone={statusToTone(patient.status)}>{patient.status}</StatusBadge>
-            </div>
+          <div className={cn("flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br text-2xl font-bold text-white shadow-glow ring-4 ring-card", getAvatarGradient(patient.name))}>
+            {getInitials(patient.name)}
           </div>
           <h2 className="mt-5 text-lg font-bold text-foreground">{patient.name}</h2>
-          <div className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="mt-2">
+            <StatusBadge tone={statusToTone(patient.status)}>{patient.status}</StatusBadge>
+          </div>
+          <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {patient.age} ans</span>
             <span>·</span>
             <span className="inline-flex items-center gap-1"><Hash className="h-3.5 w-3.5" /> ID #{patient.id}</span>
