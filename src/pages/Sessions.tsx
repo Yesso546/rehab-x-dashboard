@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Eye, Trash2, Clock, CheckCircle2, TrendingUp } from "lucide-react";
+import { Plus, Eye, Pencil, Trash2, Clock, CheckCircle2, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Breadcrumb } from "@/components/common/Breadcrumb";
@@ -109,11 +109,30 @@ export default function Sessions() {
                   </td>
                   <td className="px-5 py-4 font-mono text-foreground tabular-nums">{s.duration}</td>
                   <td className="px-5 py-4">
-                    <div className="flex items-center justify-end gap-1 opacity-60 transition group-hover:opacity-100">
-                      <Link to={`/sessions/${s.id}`} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-primary/10 hover:text-primary">
+                    <div className="flex items-center justify-end gap-1 opacity-70 transition group-hover:opacity-100">
+                      <Link
+                        to={`/sessions/${s.id}`}
+                        title="Voir le détail"
+                        aria-label="Voir le détail"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-primary/10 hover:text-primary"
+                      >
                         <Eye className="h-4 w-4" />
                       </Link>
-                      <button type="button" onClick={() => handleDelete(s.id)} className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive">
+                      <Link
+                        to={`/sessions/${s.id}/edit`}
+                        title="Modifier"
+                        aria-label="Modifier"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-primary/10 hover:text-primary"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(s.id)}
+                        title="Supprimer"
+                        aria-label="Supprimer"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                      >
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
