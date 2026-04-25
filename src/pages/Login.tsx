@@ -177,6 +177,34 @@ const Login = () => {
             </div>
           </div>
 
+          {/* Role (demo) */}
+          <div className="mt-5">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Rôle (démo)
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                { v: "user", label: "Kiné" },
+                { v: "admin", label: "Admin" },
+                { v: "superadmin", label: "Super admin" },
+              ] as const).map((r) => (
+                <button
+                  key={r.v}
+                  type="button"
+                  onClick={() => setRole(r.v)}
+                  className={
+                    "focus-ring h-10 rounded-xl border text-xs font-semibold transition " +
+                    (role === r.v
+                      ? "border-primary bg-primary/10 text-primary shadow-glow"
+                      : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")
+                  }
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {error && (
             <div
               role="alert"
