@@ -8,6 +8,7 @@ const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("docteur@kineflow.fr");
   const [password, setPassword] = useState("password123");
+  const [role, setRole] = useState<"user" | "admin" | "superadmin">("admin");
   const [showPw, setShowPw] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +22,7 @@ const Login = () => {
     }
     setSubmitting(true);
     await new Promise((r) => setTimeout(r, 650));
-    auth.signIn(email, "admin");
+    auth.signIn(email, role);
     navigate("/dashboard", { replace: true });
   };
 
@@ -173,6 +174,34 @@ const Login = () => {
               >
                 {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
+            </div>
+          </div>
+
+          {/* Role (demo) */}
+          <div className="mt-5">
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Rôle (démo)
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                { v: "user", label: "Kiné" },
+                { v: "admin", label: "Admin" },
+                { v: "superadmin", label: "Super admin" },
+              ] as const).map((r) => (
+                <button
+                  key={r.v}
+                  type="button"
+                  onClick={() => setRole(r.v)}
+                  className={
+                    "focus-ring h-10 rounded-xl border text-xs font-semibold transition " +
+                    (role === r.v
+                      ? "border-primary bg-primary/10 text-primary shadow-glow"
+                      : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")
+                  }
+                >
+                  {r.label}
+                </button>
+              ))}
             </div>
           </div>
 

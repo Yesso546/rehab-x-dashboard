@@ -1,42 +1,78 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { NavLink, Outlet, useNavigate, Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard, Users, Activity, AppWindow, Headset, Building2,
   UserCog, FileBarChart2, Menu, LogOut, Search, Bell, ChevronsLeft,
+  Sparkles, BookOpen, Settings, User as UserIcon, ChevronDown,
 } from "lucide-react";
-import { auth } from "@/lib/auth";
+import { auth, type Role } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-const navMain = [
-  { to: "/dashboard", label: "Tableau de bord", icon: LayoutDashboard },
-  { to: "/patients", label: "Patients", icon: Users },
-  { to: "/sessions", label: "Sessions", icon: Activity },
-  { to: "/applications", label: "Applications", icon: AppWindow },
-  { to: "/vr-devices", label: "Casques VR", icon: Headset },
-  { to: "/reports", label: "Rapports", icon: FileBarChart2 },
+type NavItem = {
+  to: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  roles: Role[]; // who can see it
+};
+
+const navMain: NavItem[] = [
+  { to: "/dashboard",    label: "Tableau de bord", icon: LayoutDashboard, roles: ["user", "admin", "superadmin"] },
+  { to: "/patients",     label: "Patients",        icon: Users,           roles: ["user", "admin", "superadmin"] },
+  { to: "/sessions",     label: "Sessions",        icon: Activity,        roles: ["user", "admin", "superadmin"] },
+  { to: "/applications", label: "Applications",    icon: AppWindow,       roles: ["user", "admin", "superadmin"] },
+  { to: "/vr-devices",   label: "Casques VR",      icon: Headset,         roles: ["user", "admin", "superadmin"] },
+  { to: "/reports",      label: "Rapports",        icon: FileBarChart2,   roles: ["user", "admin", "superadmin"] },
 ];
 
-const navAdmin = [
-  { to: "/personnel", label: "Personnel", icon: UserCog },
-  { to: "/organisations", label: "Organisations", icon: Building2 },
+const navAdmin: NavItem[] = [
+  { to: "/personnel",     label: "Personnel",     icon: UserCog,   roles: ["admin", "superadmin"] },
+  { to: "/organisations", label: "Organisations", icon: Building2, roles: ["superadmin"] },
 ];
+
+const roleLabel: Record<Role, string> = {
+  user: "Kinésithérapeute",
+  admin: "Administrateur",
+  superadmin: "Super administrateur",
+};
 
 export default function DashboardLayout() {
   const [collapsed, setCollapsed] = useState<boolean>(
     () => typeof window !== "undefined" && localStorage.getItem("rehab-x-sidebar") === "collapsed",
   );
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement | null>(null);
   const navigate = useNavigate();
   const initials = auth.getInitials();
+  const role = auth.getRole();
 
   useEffect(() => {
     localStorage.setItem("rehab-x-sidebar", collapsed ? "collapsed" : "expanded");
   }, [collapsed]);
 
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setProfileOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [profileOpen]);
+
   const handleSignOut = () => {
     auth.signOut();
     navigate("/", { replace: true });
   };
+
+  const visibleMain = navMain.filter((i) => i.roles.includes(role));
+  const visibleAdmin = navAdmin.filter((i) => i.roles.includes(role));
 
   return (
     <div className="min-h-screen bg-background">
@@ -64,7 +100,7 @@ export default function DashboardLayout() {
           "fixed inset-y-0 left-0 z-50 flex flex-col bg-gradient-sidebar text-sidebar-foreground shadow-sidebar",
           "transition-[width,transform] duration-300 ease-out",
           "rounded-br-3xl",
-          collapsed ? "w-[70px]" : "w-[220px]",
+          collapsed ? "w-[70px]" : "w-[230px]",
           "lg:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
@@ -89,21 +125,55 @@ export default function DashboardLayout() {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 space-y-6 overflow-y-auto px-2.5 pb-6">
-          <NavSection title="MENU" collapsed={collapsed} items={navMain} onNavigate={() => setMobileOpen(false)} />
-          <NavSection title="ADMINISTRATION" collapsed={collapsed} items={navAdmin} onNavigate={() => setMobileOpen(false)} />
+        <nav className="flex-1 space-y-6 overflow-y-auto px-2.5 pb-4">
+          <NavSection title="MENU" collapsed={collapsed} items={visibleMain} onNavigate={() => setMobileOpen(false)} />
+          {visibleAdmin.length > 0 && (
+            <NavSection title="ADMINISTRATION" collapsed={collapsed} items={visibleAdmin} onNavigate={() => setMobileOpen(false)} />
+          )}
         </nav>
 
-        {/* Help / sign out */}
-        <div className="px-3 pb-5">
-          <button
-            type="button"
-            onClick={handleSignOut}
+        {/* Footer: Upgrade card + Documentation */}
+        <div className="space-y-2 px-3 pb-5">
+          {!collapsed && role !== "superadmin" && (
+            <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-white/15 to-white/5 p-3 shadow-[inset_0_0_0_1px_hsl(0_0%_100%/0.08)]">
+              <div aria-hidden className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-primary-glow/40 blur-2xl" />
+              <div className="relative flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white">
+                  <Sparkles className="h-4 w-4" />
+                </div>
+                <div className="text-xs font-semibold text-white">Passez à Pro</div>
+              </div>
+              <p className="relative mt-2 text-[11px] leading-snug text-white/70">
+                Débloquez l'IA avancée, exports illimités et support prioritaire.
+              </p>
+              <button
+                type="button"
+                className="relative mt-2.5 inline-flex h-8 w-full items-center justify-center rounded-lg bg-white text-[11px] font-bold uppercase tracking-wider text-primary-deep transition hover:bg-white/90"
+              >
+                Mettre à niveau
+              </button>
+            </div>
+          )}
+
+          {collapsed && role !== "superadmin" && (
+            <button
+              type="button"
+              aria-label="Passer à Pro"
+              className="flex h-10 w-full items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
+            >
+              <Sparkles className="h-4.5 w-4.5" />
+            </button>
+          )}
+
+          <a
+            href="https://docs.lovable.dev"
+            target="_blank"
+            rel="noreferrer"
             className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
           >
-            <LogOut className="h-5 w-5 transition group-hover:-translate-x-0.5" />
-            {!collapsed && <span>Déconnexion</span>}
-          </button>
+            <BookOpen className="h-5 w-5 shrink-0" />
+            {!collapsed && <span>Documentation</span>}
+          </a>
         </div>
       </aside>
 
@@ -111,7 +181,7 @@ export default function DashboardLayout() {
       <div
         className={cn(
           "min-h-screen transition-[padding] duration-300",
-          collapsed ? "lg:pl-[70px]" : "lg:pl-[220px]",
+          collapsed ? "lg:pl-[70px]" : "lg:pl-[230px]",
         )}
       >
         {/* Topbar */}
@@ -139,16 +209,79 @@ export default function DashboardLayout() {
               <button
                 type="button"
                 aria-label="Notifications"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-card text-foreground/70 transition hover:bg-muted"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-card text-foreground/70 transition hover:bg-muted hover:text-foreground"
               >
                 <Bell className="h-4.5 w-4.5" />
                 <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary animate-glow-pulse" />
               </button>
-              <div className="flex h-10 items-center gap-2 rounded-full border border-border/60 bg-card pl-1 pr-3 text-sm">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-button text-xs font-semibold text-primary-foreground shadow-glow">
-                  {initials}
-                </div>
-                <span className="hidden font-medium md:inline">Praticien</span>
+
+              {/* Profile dropdown */}
+              <div className="relative" ref={profileRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((v) => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={profileOpen}
+                  className="focus-ring flex h-10 items-center gap-2 rounded-full border border-border/60 bg-card pl-1 pr-2.5 text-sm transition hover:bg-muted"
+                >
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-button text-xs font-semibold text-primary-foreground shadow-glow">
+                    {initials}
+                  </div>
+                  <span className="hidden font-medium md:inline">{roleLabel[role]}</span>
+                  <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition", profileOpen && "rotate-180")} />
+                </button>
+
+                {profileOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-64 origin-top-right animate-fade-in rounded-2xl border border-border/60 bg-card p-2 shadow-soft-lg backdrop-blur-xl"
+                  >
+                    <div className="flex items-center gap-3 rounded-xl px-3 py-2.5">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-button text-sm font-semibold text-primary-foreground shadow-glow">
+                        {initials}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold text-foreground">{roleLabel[role]}</div>
+                        <div className="truncate text-xs text-muted-foreground">Compte connecté</div>
+                      </div>
+                    </div>
+                    <div className="my-1 h-px bg-border/60" />
+
+                    <DropdownItem icon={<UserIcon className="h-4 w-4" />} label="Mon profil" onClick={() => setProfileOpen(false)} />
+                    <DropdownItem icon={<Settings className="h-4 w-4" />} label="Paramètres" onClick={() => setProfileOpen(false)} />
+                    {role !== "superadmin" && (
+                      <DropdownItem
+                        icon={<Sparkles className="h-4 w-4 text-primary" />}
+                        label="Passer à Pro"
+                        accent
+                        onClick={() => setProfileOpen(false)}
+                      />
+                    )}
+                    <DropdownItem
+                      icon={<BookOpen className="h-4 w-4" />}
+                      label="Documentation"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        window.open("https://docs.lovable.dev", "_blank");
+                      }}
+                    />
+
+                    <div className="my-1 h-px bg-border/60" />
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        handleSignOut();
+                      }}
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-destructive transition hover:bg-destructive-bg"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Déconnexion
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -159,6 +292,35 @@ export default function DashboardLayout() {
         </main>
       </div>
     </div>
+  );
+}
+
+function DropdownItem({
+  icon,
+  label,
+  onClick,
+  accent = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onClick?: () => void;
+  accent?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      onClick={onClick}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+        accent
+          ? "text-primary hover:bg-primary/10"
+          : "text-foreground hover:bg-muted",
+      )}
+    >
+      {icon}
+      {label}
+    </button>
   );
 }
 
